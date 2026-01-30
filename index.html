@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-TW" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>堡了沒 The Filling Station</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    /* 核心重置與框架 */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+      color: #1A1A1A;
+      background-color: #F5F5F5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* 色彩系統變數 */
+    :root {
+      --primary-yellow: #FFCC00;
+      --primary-red: #E60000;
+      --bg-light: #F5F5F5;
+      --text-dark: #1A1A1A;
+      --text-light: #666666;
+    }
+
+    /* 標題字體系統 */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Bebas Neue', cursive, sans-serif;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    /* 頁面容器 */
+    .app-wrapper {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* ==================
+       導航列 (Header)
+       ================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      padding: 1.2rem 1.5rem;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-family: 'Bebas Neue', cursive, sans-serif;
+      font-weight: 700;
+      color: var(--primary-yellow);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      text-decoration: none;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--primary-red);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .logo {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* ==================
+       Hero 輪播區塊
+       ================== */
+    .hero-section {
+      width: 100%;
+      min-height: 500px;
+      background: linear-gradient(135deg, #fff5e6 0%, #ffe6e6 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-carousel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 2rem;
+      padding: 3rem;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .carousel-slide.active {
+      opacity: 1;
+    }
+
+    .carousel-slide.active .slide-content {
+      animation: slideInLeft 0.8s ease-out;
+    }
+
+    .carousel-slide.active .slide-image {
+      animation: slideInRight 0.8s ease-out;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-content {
+      color: var(--text-dark);
+    }
+
+    .slide-content h2 {
+      font-size: 3rem;
+      margin: 0 0 0.5rem 0;
+      color: var(--primary-yellow);
+      text-shadow: 3px 3px 0px var(--primary-red);
+    }
+
+    .slide-content p {
+      font-size: 1.1rem;
+      margin: 1rem 0 2rem 0;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 0.8rem 2rem;
+      background: var(--primary-red);
+      color: white;
+      text-decoration: none;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 4px 4px 0px rgba(230, 0, 0, 0.3);
+    }
+
+    .cta-button:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px rgba(230, 0, 0, 0.3);
+    }
+
+    .slide-image {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 8px 8px 0px rgba(255, 204, 0, 0.3);
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 204, 0, 0.5);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid var(--primary-yellow);
+    }
+
+    .dot.active {
+      background: var(--primary-yellow);
+      transform: scale(1.3);
+    }
+
+    @media (max-width: 768px) {
+      .hero-section {
+        min-height: 400px;
+      }
+
+      .carousel-slide {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 2rem 1.5rem;
+      }
+
+      .slide-content h2 {
+        font-size: 2rem;
+      }
+
+      .slide-content p {
+        font-size: 1rem;
+      }
+
+      .slide-image {
+        max-height: 300px;
+      }
+    }
+
+    /* ==================
+       菜單區塊
+       ================== */
+    .menu-section {
+      max-width: 1400px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      color: var(--text-dark);
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 4px;
+      background: var(--primary-yellow);
+      border-radius: 2px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-light);
+      margin: 2.5rem 0 3rem 0;
+      font-size: 1.1rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .menu-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0px rgba(230, 0, 0, 0.15);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 10px 10px 0px rgba(230, 0, 0, 0.2);
+    }
+
+    .menu-card-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .menu-card-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--primary-red);
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.2);
+    }
+
+    .menu-card-content {
+      padding: 1.5rem;
+    }
+
+    .menu-card-title {
+      font-size: 1.3rem;
+      margin: 0 0 0.3rem 0;
+      color: var(--text-dark);
+    }
+
+    .menu-card-subtitle {
+      font-size: 0.9rem;
+      color: var(--primary-red);
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .menu-card-desc {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .menu-card-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-yellow);
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .skeleton-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0px rgba(230, 0, 0, 0.15);
+    }
+
+    .skeleton-image {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .skeleton-text {
+      padding: 1.5rem;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      margin-bottom: 0.8rem;
+      border-radius: 4px;
+    }
+
+    .skeleton-line:last-child {
+      margin-bottom: 0;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    /* ==================
+       門市據點區塊
+       ================== */
+    .locations-section {
+      background: linear-gradient(135deg, #fff9e6 0%, #f5f5f5 100%);
+      padding: 4rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .locations-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .locations-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      margin-top: 2rem;
+    }
+
+    .location-image {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 8px 8px 0px rgba(255, 204, 0, 0.3);
+    }
+
+    .location-info {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 6px 6px 0px rgba(230, 0, 0, 0.15);
+    }
+
+    .location-info h3 {
+      font-size: 1.5rem;
+      margin: 0 0 1.5rem 0;
+      color: var(--primary-yellow);
+    }
+
+    .info-item {
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 1.5rem;
+    }
+
+    .info-label {
+      font-weight: 700;
+      color: var(--primary-red);
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .info-value {
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .locations-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .location-image {
+        height: 300px;
+      }
+
+      .location-info {
+        padding: 1.5rem;
+      }
+    }
+
+    /* ==================
+       頁尾 (Footer)
+       ================== */
+    footer {
+      background: #1A1A1A;
+      color: white;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    /* ==================
+       載入/錯誤狀態
+       ================== */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 204, 0, 0.3);
+      border-top-color: var(--primary-yellow);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      margin-top: 1.5rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .error-container {
+      max-width: 600px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background: #ffe6e6;
+      border: 3px solid var(--primary-red);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .error-title {
+      color: var(--primary-red);
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .error-message {
+      color: var(--text-dark);
+      margin-bottom: 1.5rem;
+    }
+
+    .retry-button {
+      padding: 0.7rem 1.5rem;
+      background: var(--primary-red);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .retry-button:hover {
+      transform: scale(1.05);
+    }
+
+    /* ==================
+       響應式設計
+       ================== */
+    @media (max-width: 768px) {
+      .menu-section {
+        margin: 3rem auto;
+      }
+
+      .section-title {
+        font-size: 1.8rem;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .locations-section {
+        padding: 3rem 1.5rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper"><!-- 導航列 -->
+   <header id="header">
+    <div class="header-content">
+     <div class="logo" onclick="smoothScroll('hero')">
+      堡了沒
+     </div>
+     <ul class="nav-links">
+      <li><a href="#hero" onclick="smoothScroll('hero'); return false;">首頁</a></li>
+      <li><a href="#menu" onclick="smoothScroll('menu'); return false;">菜單</a></li>
+      <li><a href="#locations" onclick="smoothScroll('locations'); return false;">門市</a></li>
+     </ul>
+    </div>
+   </header><!-- Hero 輪播區塊 -->
+   <section class="hero-section" id="hero">
+    <div class="hero-carousel">
+     <div id="carousel-slides"></div>
+     <div class="carousel-dots" id="carousel-dots"></div>
+    </div>
+   </section><!-- 菜單區塊 -->
+   <section class="menu-section" id="menu">
+    <h2 class="section-title">我們的招牌菜</h2>
+    <p class="section-subtitle">從經典到創新，每一口都是美式風味</p>
+    <div id="menu-grid" class="menu-grid"><!-- 骨架屏加載動畫 -->
+     <div class="skeleton-card">
+      <div class="skeleton-image"></div>
+      <div class="skeleton-text">
+       <div class="skeleton-line" style="width: 80%;"></div>
+       <div class="skeleton-line" style="width: 60%;"></div>
+       <div class="skeleton-line"></div>
+      </div>
+     </div>
+     <div class="skeleton-card">
+      <div class="skeleton-image"></div>
+      <div class="skeleton-text">
+       <div class="skeleton-line" style="width: 80%;"></div>
+       <div class="skeleton-line" style="width: 60%;"></div>
+       <div class="skeleton-line"></div>
+      </div>
+     </div>
+     <div class="skeleton-card">
+      <div class="skeleton-image"></div>
+      <div class="skeleton-text">
+       <div class="skeleton-line" style="width: 80%;"></div>
+       <div class="skeleton-line" style="width: 60%;"></div>
+       <div class="skeleton-line"></div>
+      </div>
+     </div>
+    </div>
+   </section><!-- 門市據點 -->
+   <section class="locations-section" id="locations">
+    <div class="locations-container">
+     <h2 class="section-title">門市據點</h2>
+     <p class="section-subtitle">親臨現場體驗美式漢堡的魅力</p>
+     <div class="locations-grid"><img id="location-img" class="location-image" src="" alt="門市外觀" loading="lazy" onerror="console.error('Location image failed to load:', this.src); this.style.background='linear-gradient(135deg, #FFCC00, #E60000)'; this.style.backgroundSize='cover';">
+      <div class="location-info">
+       <h3>台北 101 旗艦店</h3>
+       <div class="info-item">
+        <div class="info-label">
+         📍 地址
+        </div>
+        <div class="info-value">
+         台北市信義區市府路 45 號
+        </div>
+       </div>
+       <div class="info-item">
+        <div class="info-label">
+         📞 電話
+        </div>
+        <div class="info-value">
+         (02) 8789-6543
+        </div>
+       </div>
+       <div class="info-item">
+        <div class="info-label">
+         🕐 營業時間
+        </div>
+        <div class="info-value">
+         週一至週日：11:00 - 23:00<br>
+          假日加場：10:00 - 23:30
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- 頁尾 -->
+   <footer>
+    <p id="footer-text">© 2026 The Filling Station All Rights Reserved</p>
+   </footer>
+  </div>
+  <script>
+    // ==================
+    // 全局配置與常數
+    // ==================
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSVPyv1mpjpUhrr4Jc6hN6z6AhYg8Q_L_CEI-cyAu1hxSEYREVLbDuBekTbBWmkmoWa7YYrSDDECElC/pub?gid=0&single=true&output=csv';
+    const UNSPLASH_LOCATION_URL = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=400&fit=crop&q=80';
+
+    const defaultConfig = {
+      brand_name: '堡了沒 The Filling Station',
+      brand_tagline: 'America in a Bite',
+      hero_title: '堡了沒',
+      hero_subtitle: 'America in a Bite',
+      menu_title: '我們的招牌菜',
+      footer_text: '© 2026 The Filling Station All Rights Reserved'
+    };
+
+    let config = { ...defaultConfig };
+    let menuData = [];
+    let currentSlide = 0;
+
+    // ==================
+    // CSV 解析函式
+    // ==================
+    function parseCSV(text) {
+      const lines = text.split('\n').filter(line => line.trim());
+      const result = [];
+      
+      for (let i = 0; i < lines.length; i++) {
+        const row = [];
+        let cell = '';
+        let inQuotes = false;
+        
+        for (let j = 0; j < lines[i].length; j++) {
+          const char = lines[i][j];
+          
+          if (char === '"') {
+            if (inQuotes && lines[i][j + 1] === '"') {
+              cell += '"';
+              j++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (char === ',' && !inQuotes) {
+            row.push(cell.trim());
+            cell = '';
+          } else {
+            cell += char;
+          }
+        }
+        row.push(cell.trim());
+        result.push(row);
+      }
+      
+      return result;
+    }
+
+    // ==================
+    // HTML 轉義函式（防止 XSS）
+    // ==================
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ==================
+    // 菜單渲染函式
+    // ==================
+    function renderMenuCards(data) {
+      if (data.length === 0) {
+        renderError('無法載入菜單資料');
+        return;
+      }
+
+      // 將 CSV 轉換為物件陣列
+      const headers = data[0];
+      menuData = data.slice(1).map(row => ({
+        title: row[0] || '未命名',
+        subtitle: row[1] || '',
+        description: row[2] || '',
+        price: row[3] || '0',
+        note: row[4] || '',
+        image_url: row[5] || ''
+      }));
+
+      const menuGrid = document.getElementById('menu-grid');
+      menuGrid.innerHTML = '';
+
+      menuData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.innerHTML = `
+          <img src="${escapeHtml(item.image_url)}" 
+               alt="${escapeHtml(item.title)}"
+               class="menu-card-image"
+               loading="lazy"
+               onerror="console.error('Menu image failed:', this.src); this.style.background='linear-gradient(135deg, #FFE6E6, #FFF9E6)'; this.style.backgroundSize='cover';">
+          ${item.note ? `<div class="menu-card-badge">${escapeHtml(item.note)}</div>` : ''}
+          <div class="menu-card-content">
+            <h3 class="menu-card-title">${escapeHtml(item.title)}</h3>
+            <p class="menu-card-subtitle">${escapeHtml(item.subtitle)}</p>
+            <p class="menu-card-desc">${escapeHtml(item.description)}</p>
+            <div class="menu-card-price">NT$${escapeHtml(item.price)}</div>
+          </div>
+        `;
+        menuGrid.appendChild(card);
+      });
+    }
+
+    // ==================
+    // Hero 輪播初始化
+    // ==================
+    function initCarousel() {
+      if (menuData.length === 0) return;
+
+      const slidesContainer = document.getElementById('carousel-slides');
+      const dotsContainer = document.getElementById('carousel-dots');
+      
+      slidesContainer.innerHTML = '';
+      dotsContainer.innerHTML = '';
+
+      // 取前 5 個商品作為輪播
+      const carouselItems = menuData.slice(0, Math.min(5, menuData.length));
+
+      carouselItems.forEach((item, index) => {
+        // 建立投影片
+        const slide = document.createElement('div');
+        slide.className = 'carousel-slide' + (index === 0 ? ' active' : '');
+        slide.innerHTML = `
+          <div class="slide-content">
+            <h2>${escapeHtml(item.title)}</h2>
+            <p style="font-size: 1.2rem; color: var(--primary-red);">${escapeHtml(item.subtitle)}</p>
+            <p>${escapeHtml(item.description)}</p>
+            <a href="#menu" onclick="smoothScroll('menu'); return false;" class="cta-button">馬上了解</a>
+          </div>
+          <img src="${escapeHtml(item.image_url)}" 
+               alt="${escapeHtml(item.title)}"
+               class="slide-image"
+               loading="lazy"
+               onerror="console.error('Slide image failed:', this.src); this.style.background='linear-gradient(135deg, #FFCC00, #E60000)'; this.style.backgroundSize='cover';">
+        `;
+        slidesContainer.appendChild(slide);
+
+        // 建立進度小點
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (index === 0 ? ' active' : '');
+        dot.onclick = () => {
+          currentSlide = index;
+          updateCarousel();
+        };
+        dotsContainer.appendChild(dot);
+      });
+
+      // 自動播放輪播（5秒）
+      setInterval(() => {
+        currentSlide = (currentSlide + 1) % carouselItems.length;
+        updateCarousel();
+      }, 5000);
+    }
+
+    // ==================
+    // 輪播更新函式
+    // ==================
+    function updateCarousel() {
+      const slides = document.querySelectorAll('.carousel-slide');
+      const dots = document.querySelectorAll('.dot');
+
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === currentSlide);
+      });
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+    }
+
+    // ==================
+    // 平滑滾動函式
+    // ==================
+    function smoothScroll(elementId) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ==================
+    // 錯誤處理
+    // ==================
+    function renderError(message) {
+      const menuGrid = document.getElementById('menu-grid');
+      menuGrid.innerHTML = `
+        <div style="grid-column: 1 / -1;" class="error-container">
+          <div class="error-title">⚠️ 載入失敗</div>
+          <div class="error-message">${escapeHtml(message)}</div>
+          <button class="retry-button" onclick="loadMenuData()">重新加載</button>
+        </div>
+      `;
+    }
+
+    // ==================
+    // 加載菜單資料
+    // ==================
+    async function loadMenuData() {
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error('網路請求失敗');
+        
+        const text = await response.text();
+        const data = parseCSV(text);
+        
+        renderMenuCards(data);
+        initCarousel();
+      } catch (err) {
+        console.error('Failed to load menu:', err);
+        renderError('無法連線至菜單資料，請稍後重試');
+      }
+    }
+
+    // ==================
+    // 載入門市圖片
+    // ==================
+    function loadLocationImage() {
+      const locationImg = document.getElementById('location-img');
+      locationImg.src = UNSPLASH_LOCATION_URL;
+    }
+
+    // ==================
+    // Element SDK 配置
+    // ==================
+    const onConfigChange = async (cfg) => {
+      // 更新品牌名稱
+      document.querySelector('.logo').textContent = cfg.brand_name || defaultConfig.brand_name;
+      
+      // 更新菜單標題
+      const menuTitle = document.querySelector('#menu .section-title');
+      if (menuTitle) {
+        menuTitle.textContent = cfg.menu_title || defaultConfig.menu_title;
+      }
+
+      // 更新頁尾
+      document.getElementById('footer-text').textContent = cfg.footer_text || defaultConfig.footer_text;
+    };
+
+    const mapToCapabilities = (cfg) => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    });
+
+    const mapToEditPanelValues = (cfg) => new Map([
+      ['brand_name', cfg.brand_name || defaultConfig.brand_name],
+      ['brand_tagline', cfg.brand_tagline || defaultConfig.brand_tagline],
+      ['hero_title', cfg.hero_title || defaultConfig.hero_title],
+      ['hero_subtitle', cfg.hero_subtitle || defaultConfig.hero_subtitle],
+      ['menu_title', cfg.menu_title || defaultConfig.menu_title],
+      ['footer_text', cfg.footer_text || defaultConfig.footer_text]
+    ]);
+
+    // ==================
+    // 初始化
+    // ==================
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+      config = window.elementSdk.config || defaultConfig;
+    }
+
+    // 載入菜單與門市圖片
+    loadMenuData();
+    loadLocationImage();
+    onConfigChange(config);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5f6c9735c1ec68',t:'MTc2OTc1OTkwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
